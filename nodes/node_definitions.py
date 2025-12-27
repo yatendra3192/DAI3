@@ -15,7 +15,9 @@ NODE_DEFINITIONS = {
         "color": "#10B981",
         "icon": "image",
         "providers": ["gpt-image-1.5", "z-image-turbo"],
-        "inputs": [],
+        "inputs": [
+            {"id": "prompt", "name": "Prompt", "type": "text", "required": False}
+        ],
         "outputs": [
             {"id": "image_url", "name": "Image URL", "type": "image"}
         ],
@@ -90,7 +92,8 @@ NODE_DEFINITIONS = {
         "color": "#F59E0B",
         "icon": "edit",
         "inputs": [
-            {"id": "image_url", "name": "Input Image", "type": "image", "required": True}
+            {"id": "image_url", "name": "Input Image", "type": "image", "required": True},
+            {"id": "prompt", "name": "Prompt", "type": "text", "required": False}
         ],
         "outputs": [
             {"id": "image_url", "name": "Edited Image", "type": "image"}
@@ -147,7 +150,8 @@ NODE_DEFINITIONS = {
         "color": "#F59E0B",
         "icon": "transform",
         "inputs": [
-            {"id": "image_url", "name": "Input Image", "type": "image", "required": True}
+            {"id": "image_url", "name": "Input Image", "type": "image", "required": True},
+            {"id": "prompt", "name": "Prompt", "type": "text", "required": False}
         ],
         "outputs": [
             {"id": "image_url", "name": "Output Image", "type": "image"}
@@ -189,7 +193,9 @@ NODE_DEFINITIONS = {
         "category": "Video Generation",
         "color": "#8B5CF6",
         "icon": "video",
-        "inputs": [],
+        "inputs": [
+            {"id": "prompt", "name": "Prompt", "type": "text", "required": False}
+        ],
         "outputs": [
             {"id": "video_url", "name": "Video URL", "type": "video"}
         ],
@@ -262,7 +268,8 @@ NODE_DEFINITIONS = {
         "color": "#8B5CF6",
         "icon": "film",
         "inputs": [
-            {"id": "image_url", "name": "Input Image", "type": "image", "required": True}
+            {"id": "image_url", "name": "Input Image", "type": "image", "required": True},
+            {"id": "prompt", "name": "Prompt", "type": "text", "required": False}
         ],
         "outputs": [
             {"id": "video_url", "name": "Video URL", "type": "video"}
@@ -330,7 +337,8 @@ NODE_DEFINITIONS = {
         "color": "#EC4899",
         "icon": "expand",
         "inputs": [
-            {"id": "video_url", "name": "Input Video", "type": "video", "required": True}
+            {"id": "video_url", "name": "Input Video", "type": "video", "required": True},
+            {"id": "prompt", "name": "Prompt", "type": "text", "required": False}
         ],
         "outputs": [
             {"id": "video_url", "name": "Extended Video", "type": "video"}
@@ -392,7 +400,8 @@ NODE_DEFINITIONS = {
         "icon": "layers",
         "inputs": [
             {"id": "start_image", "name": "Start Image", "type": "image", "required": False},
-            {"id": "end_image", "name": "End Image", "type": "image", "required": False}
+            {"id": "end_image", "name": "End Image", "type": "image", "required": False},
+            {"id": "prompt", "name": "Prompt", "type": "text", "required": False}
         ],
         "outputs": [
             {"id": "video_url", "name": "Video URL", "type": "video"}

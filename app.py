@@ -125,14 +125,17 @@ execution_results = {}
 
 # ==================== API EXECUTION FUNCTIONS ====================
 
-def execute_text_to_image(params):
+def execute_text_to_image(params, inputs=None):
     """Execute text-to-image generation"""
+    inputs = inputs or {}
     provider = params.get("provider", "gpt-image-1.5")
+    # Use prompt from inputs (connected node) if available, otherwise use params
+    prompt = inputs.get("prompt") or params.get("prompt")
 
     if provider == "gpt-image-1.5":
         endpoint = "fal-ai/gpt-image-1.5"
         arguments = {
-            "prompt": params.get("prompt"),
+            "prompt": prompt,
             "image_size": params.get("image_size", "1024x1024"),
             "quality": params.get("quality", "high"),
             "num_images": params.get("num_images", 1),
@@ -147,7 +150,7 @@ def execute_text_to_image(params):
             "1024x1536": "portrait_4_3"
         }
         arguments = {
-            "prompt": params.get("prompt"),
+            "prompt": prompt,
             "image_size": size_map.get(params.get("image_size", "1024x1024"), "square"),
             "num_inference_steps": params.get("num_inference_steps", 8),
             "num_images": params.get("num_images", 1),
@@ -160,20 +163,23 @@ def execute_text_to_image(params):
     if result and "images" in result and len(result["images"]) > 0:
         image_url = result["images"][0]["url"]
         # Add to library
-        add_to_library(image_url, "image", "text_to_image", prompt=params.get("prompt"))
+        add_to_library(image_url, "image", "text_to_image", prompt=prompt)
         return {"image_url": image_url, "all_images": result["images"]}
     return None
 
 
-def execute_image_edit(params, inputs):
+def execute_image_edit(params, inputs=None):
     """Execute image editing with GPT Image 1.5"""
+    inputs = inputs or {}
     image_url = inputs.get("image_url") or params.get("source_image_url")
+    # Use prompt from inputs if available
+    prompt = inputs.get("prompt") or params.get("prompt")
 
     if not image_url:
         raise ValueError("No input image provided")
 
     arguments = {
-        "prompt": params.get("prompt"),
+        "prompt": prompt,
         "image_urls": [image_url],
         "image_size": params.get("image_size", "auto"),
         "quality": params.get("quality", "high"),
@@ -186,20 +192,23 @@ def execute_image_edit(params, inputs):
 
     if result and "images" in result and len(result["images"]) > 0:
         image_url = result["images"][0]["url"]
-        add_to_library(image_url, "image", "image_edit", prompt=params.get("prompt"))
+        add_to_library(image_url, "image", "image_edit", prompt=prompt)
         return {"image_url": image_url}
     return None
 
 
-def execute_image_to_image(params, inputs):
+def execute_image_to_image(params, inputs=None):
     """Execute image-to-image with Z-Image Turbo"""
+    inputs = inputs or {}
     image_url = inputs.get("image_url") or params.get("source_image_url")
+    # Use prompt from inputs if available
+    prompt = inputs.get("prompt") or params.get("prompt")
 
     if not image_url:
         raise ValueError("No input image provided")
 
     arguments = {
-        "prompt": params.get("prompt"),
+        "prompt": prompt,
         "image_url": image_url,
         "strength": params.get("strength", 0.6),
         "num_inference_steps": params.get("num_inference_steps", 8),
@@ -212,15 +221,19 @@ def execute_image_to_image(params, inputs):
 
     if result and "images" in result and len(result["images"]) > 0:
         image_url = result["images"][0]["url"]
-        add_to_library(image_url, "image", "image_to_image", prompt=params.get("prompt"))
+        add_to_library(image_url, "image", "image_to_image", prompt=prompt)
         return {"image_url": image_url}
     return None
 
 
-def execute_text_to_video(params):
+def execute_text_to_video(params, inputs=None):
     """Execute text-to-video generation"""
+    inputs = inputs or {}
+    # Use prompt from inputs if available
+    prompt = inputs.get("prompt") or params.get("prompt")
+
     arguments = {
-        "prompt": params.get("prompt"),
+        "prompt": prompt,
         "negative_prompt": params.get("negative_prompt", "worst quality, inconsistent motion, blurry, jittery, distorted"),
         "resolution": params.get("resolution", "720p"),
         "aspect_ratio": params.get("aspect_ratio", "16:9"),
@@ -234,20 +247,23 @@ def execute_text_to_video(params):
 
     if result and "video" in result:
         video_url = result["video"]["url"]
-        add_to_library(video_url, "video", "text_to_video", prompt=params.get("prompt"))
+        add_to_library(video_url, "video", "text_to_video", prompt=prompt)
         return {"video_url": video_url, "prompt": result.get("prompt")}
     return None
 
 
-def execute_image_to_video(params, inputs):
+def execute_image_to_video(params, inputs=None):
     """Execute image-to-video generation"""
+    inputs = inputs or {}
     image_url = inputs.get("image_url") or params.get("source_image_url")
+    # Use prompt from inputs if available
+    prompt = inputs.get("prompt") or params.get("prompt")
 
     if not image_url:
         raise ValueError("No input image provided")
 
     arguments = {
-        "prompt": params.get("prompt"),
+        "prompt": prompt,
         "image_url": image_url,
         "negative_prompt": params.get("negative_prompt", "worst quality, inconsistent motion, blurry, jittery, distorted"),
         "resolution": params.get("resolution", "720p"),
@@ -261,20 +277,23 @@ def execute_image_to_video(params, inputs):
 
     if result and "video" in result:
         video_url = result["video"]["url"]
-        add_to_library(video_url, "video", "image_to_video", prompt=params.get("prompt"))
+        add_to_library(video_url, "video", "image_to_video", prompt=prompt)
         return {"video_url": video_url}
     return None
 
 
-def execute_video_extend(params, inputs):
+def execute_video_extend(params, inputs=None):
     """Execute video extension"""
+    inputs = inputs or {}
     video_url = inputs.get("video_url") or params.get("source_video_url")
+    # Use prompt from inputs if available
+    prompt = inputs.get("prompt") or params.get("prompt")
 
     if not video_url:
         raise ValueError("No input video provided")
 
     arguments = {
-        "prompt": params.get("prompt"),
+        "prompt": prompt,
         "negative_prompt": params.get("negative_prompt", "worst quality, inconsistent motion, blurry, jittery, distorted"),
         "resolution": params.get("resolution", "720p"),
         "num_frames": params.get("num_frames", 121),
@@ -292,14 +311,17 @@ def execute_video_extend(params, inputs):
 
     if result and "video" in result:
         video_url = result["video"]["url"]
-        add_to_library(video_url, "video", "video_extend", prompt=params.get("prompt"))
+        add_to_library(video_url, "video", "video_extend", prompt=prompt)
         return {"video_url": video_url}
     return None
 
 
-def execute_video_multiconditioning(params, inputs):
+def execute_video_multiconditioning(params, inputs=None):
     """Execute multi-conditioning video generation"""
+    inputs = inputs or {}
     images = []
+    # Use prompt from inputs if available
+    prompt = inputs.get("prompt") or params.get("prompt")
 
     # Add start image if provided
     start_image = inputs.get("start_image") or params.get("start_image_url")
@@ -321,7 +343,7 @@ def execute_video_multiconditioning(params, inputs):
         })
 
     arguments = {
-        "prompt": params.get("prompt"),
+        "prompt": prompt,
         "negative_prompt": params.get("negative_prompt", "worst quality, inconsistent motion, blurry, jittery, distorted"),
         "resolution": params.get("resolution", "720p"),
         "aspect_ratio": params.get("aspect_ratio", "auto"),
@@ -336,23 +358,30 @@ def execute_video_multiconditioning(params, inputs):
 
     if result and "video" in result:
         video_url = result["video"]["url"]
-        add_to_library(video_url, "video", "multiconditioning", prompt=params.get("prompt"))
+        add_to_library(video_url, "video", "multiconditioning", prompt=prompt)
         return {"video_url": video_url}
     return None
 
 
-def execute_image_input(params):
+def execute_image_input(params, inputs=None):
     """Handle image input node"""
     return {"image_url": params.get("image_url")}
 
 
-def execute_video_input(params):
+def execute_video_input(params, inputs=None):
     """Handle video input node"""
     return {"video_url": params.get("video_url")}
 
 
-def execute_output(params, inputs):
+def execute_prompt_enhancer(params, inputs=None):
+    """Handle prompt enhancer node - returns the enhanced prompt"""
+    enhanced_prompt = params.get("enhanced_prompt", "")
+    return {"enhanced_prompt": enhanced_prompt}
+
+
+def execute_output(params, inputs=None):
     """Handle output node"""
+    inputs = inputs or {}
     return {
         "media_url": inputs.get("media_url") or inputs.get("image_url") or inputs.get("video_url"),
         "name": params.get("name", "output")
@@ -361,15 +390,16 @@ def execute_output(params, inputs):
 
 # Map node types to execution functions
 NODE_EXECUTORS = {
-    "text_to_image": lambda p, i: execute_text_to_image(p),
+    "text_to_image": execute_text_to_image,
     "image_edit": execute_image_edit,
     "image_to_image": execute_image_to_image,
-    "text_to_video": lambda p, i: execute_text_to_video(p),
+    "text_to_video": execute_text_to_video,
     "image_to_video": execute_image_to_video,
     "video_extend": execute_video_extend,
     "video_multiconditioning": execute_video_multiconditioning,
-    "image_input": lambda p, i: execute_image_input(p),
-    "video_input": lambda p, i: execute_video_input(p),
+    "image_input": execute_image_input,
+    "video_input": execute_video_input,
+    "prompt_enhancer": execute_prompt_enhancer,
     "output": execute_output
 }
 
@@ -457,6 +487,9 @@ def execute_workflow(workflow_data):
                         inputs["image_url"] = source_result["image_url"]
                     elif "video_url" in source_result:
                         inputs["video_url"] = source_result["video_url"]
+                    # Handle enhanced_prompt -> prompt mapping
+                    if "enhanced_prompt" in source_result:
+                        inputs["prompt"] = source_result["enhanced_prompt"]
                     # Also pass any URL as media_url
                     if "image_url" in source_result:
                         inputs["media_url"] = source_result["image_url"]
