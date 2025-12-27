@@ -1,0 +1,235 @@
+fal-ai/z-image/turbo/image-to-image
+
+About
+Generate images using Z-Image Turbo with Image-to-Image at lightning speed.
+
+1. Calling the API
+#
+Install the client
+#
+The client provides a convenient way to interact with the model API.
+
+
+pip install fal-client
+Setup your API Key
+#
+Set FAL_KEY as an environment variable in your runtime.
+
+
+export FAL_KEY="YOUR_API_KEY"
+Submit a request
+#
+The client API handles the API submit protocol. It will handle the request status updates and return the result when the request is completed.
+
+PythonPython (async)
+
+import fal_client
+
+def on_queue_update(update):
+    if isinstance(update, fal_client.InProgress):
+        for log in update.logs:
+           print(log["message"])
+
+result = fal_client.subscribe(
+    "fal-ai/z-image/turbo/image-to-image",
+    arguments={
+        "prompt": "A young Asian woman with long, vibrant purple hair stands on a sunlit sandy beach, posing confidently with her left hand resting on her hip. She gazes directly at the camera with a neutral expression. A sleek black ribbon bow is tied neatly on the right side of her head, just above her ear. She wears a flowing white cotton dress with a fitted bodice and a flared skirt that reaches mid-calf, slightly lifted by a gentle sea breeze. The beach behind her features fine, pale golden sand with subtle footprints, leading to calm turquoise waves under a clear blue sky with soft, wispy clouds. The lighting is natural daylight, casting soft shadows to her left, indicating late afternoon sun. The horizon line is visible in the background, with a faint silhouette of distant dunes. Her skin tone is fair with a natural glow, and her facial features are delicately defined. The composition is centered on her figure, framed from mid-thigh up, with shallow depth of field blurring the distant waves slightly.",
+        "image_url": "https://storage.googleapis.com/falserverless/example_inputs/z-image-turbo-i2i-input.png"
+    },
+    with_logs=True,
+    on_queue_update=on_queue_update,
+)
+print(result)
+2. Authentication
+#
+The API uses an API Key for authentication. It is recommended you set the FAL_KEY environment variable in your runtime when possible.
+
+API Key
+#
+Protect your API Key
+When running code on the client-side (e.g. in a browser, mobile app or GUI applications), make sure to not expose your FAL_KEY. Instead, use a server-side proxy to make requests to the API. For more information, check out our server-side integration guide.
+
+3. Queue
+#
+Long-running requests
+For long-running requests, such as training jobs or models with slower inference times, it is recommended to check the Queue status and rely on Webhooks instead of blocking while waiting for the result.
+
+Submit a request
+#
+The client API provides a convenient way to submit requests to the model.
+
+PythonPython (async)
+
+import fal_client
+
+handler = fal_client.submit(
+    "fal-ai/z-image/turbo/image-to-image",
+    arguments={
+        "prompt": "A young Asian woman with long, vibrant purple hair stands on a sunlit sandy beach, posing confidently with her left hand resting on her hip. She gazes directly at the camera with a neutral expression. A sleek black ribbon bow is tied neatly on the right side of her head, just above her ear. She wears a flowing white cotton dress with a fitted bodice and a flared skirt that reaches mid-calf, slightly lifted by a gentle sea breeze. The beach behind her features fine, pale golden sand with subtle footprints, leading to calm turquoise waves under a clear blue sky with soft, wispy clouds. The lighting is natural daylight, casting soft shadows to her left, indicating late afternoon sun. The horizon line is visible in the background, with a faint silhouette of distant dunes. Her skin tone is fair with a natural glow, and her facial features are delicately defined. The composition is centered on her figure, framed from mid-thigh up, with shallow depth of field blurring the distant waves slightly.",
+        "image_url": "https://storage.googleapis.com/falserverless/example_inputs/z-image-turbo-i2i-input.png"
+    },
+    webhook_url="https://optional.webhook.url/for/results",
+)
+
+request_id = handler.request_id
+Fetch request status
+#
+You can fetch the status of a request to check if it is completed or still in progress.
+
+PythonPython (async)
+
+status = fal_client.status("fal-ai/z-image/turbo/image-to-image", request_id, with_logs=True)
+Get the result
+#
+Once the request is completed, you can fetch the result. See the Output Schema for the expected result format.
+
+PythonPython (async)
+
+result = fal_client.result("fal-ai/z-image/turbo/image-to-image", request_id)
+4. Files
+#
+Some attributes in the API accept file URLs as input. Whenever that's the case you can pass your own URL or a Base64 data URI.
+
+Data URI (base64)
+#
+You can pass a Base64 data URI as a file input. The API will handle the file decoding for you. Keep in mind that for large files, this alternative although convenient can impact the request performance.
+
+Hosted files (URL)
+#
+You can also pass your own URLs as long as they are publicly accessible. Be aware that some hosts might block cross-site requests, rate-limit, or consider the request as a bot.
+
+Uploading files
+#
+We provide a convenient file storage that allows you to upload files and use them in your requests. You can upload files using the client API and use the returned URL in your requests.
+
+PythonPython (async)
+
+url = fal_client.upload_file("path/to/file")
+Read more about file handling in our file upload guide.
+
+5. Schema
+#
+Input
+#
+prompt string
+The prompt to generate an image from.
+
+image_size ImageSize | Enum
+The size of the generated image. Default value: auto
+
+Possible enum values: square_hd, square, portrait_4_3, portrait_16_9, landscape_4_3, landscape_16_9, auto
+
+Note: For custom image sizes, you can pass the width and height as an object:
+
+
+"image_size": {
+  "width": 1280,
+  "height": 720
+}
+num_inference_steps integer
+The number of inference steps to perform. Default value: 8
+
+seed integer
+The same seed and the same prompt given to the same version of the model will output the same image every time.
+
+sync_mode boolean
+If True, the media will be returned as a data URI and the output data won't be available in the request history.
+
+num_images integer
+The number of images to generate. Default value: 1
+
+enable_safety_checker boolean
+If set to true, the safety checker will be enabled. Default value: true
+
+enable_prompt_expansion boolean
+Whether to enable prompt expansion. Note: this will increase the price by 0.0025 credits per request.
+
+output_format OutputFormatEnum
+The format of the generated image. Default value: "png"
+
+Possible enum values: jpeg, png, webp
+
+acceleration AccelerationEnum
+The acceleration level to use. Default value: "none"
+
+Possible enum values: none, regular, high
+
+image_url string
+URL of Image for Image-to-Image generation.
+
+strength float
+The strength of the image-to-image conditioning. Default value: 0.6
+
+
+{
+  "prompt": "A young Asian woman with long, vibrant purple hair stands on a sunlit sandy beach, posing confidently with her left hand resting on her hip. She gazes directly at the camera with a neutral expression. A sleek black ribbon bow is tied neatly on the right side of her head, just above her ear. She wears a flowing white cotton dress with a fitted bodice and a flared skirt that reaches mid-calf, slightly lifted by a gentle sea breeze. The beach behind her features fine, pale golden sand with subtle footprints, leading to calm turquoise waves under a clear blue sky with soft, wispy clouds. The lighting is natural daylight, casting soft shadows to her left, indicating late afternoon sun. The horizon line is visible in the background, with a faint silhouette of distant dunes. Her skin tone is fair with a natural glow, and her facial features are delicately defined. The composition is centered on her figure, framed from mid-thigh up, with shallow depth of field blurring the distant waves slightly.",
+  "image_size": "auto",
+  "num_inference_steps": 8,
+  "num_images": 1,
+  "enable_safety_checker": true,
+  "output_format": "png",
+  "acceleration": "none",
+  "image_url": "https://storage.googleapis.com/falserverless/example_inputs/z-image-turbo-i2i-input.png",
+  "strength": 0.6
+}
+Output
+#
+images list<ImageFile>
+The generated image files info.
+
+timings Timings
+The timings of the generation process.
+
+seed integer
+Seed of the generated Image. It will be the same value of the one passed in the input or the randomly generated that was used in case none was passed.
+
+has_nsfw_concepts list<boolean>
+Whether the generated images contain NSFW concepts.
+
+prompt string
+The prompt used for generating the image.
+
+
+{
+  "images": [
+    {
+      "height": 1728,
+      "content_type": "image/png",
+      "url": "https://storage.googleapis.com/falserverless/example_outputs/z-image-turbo-i2i-output.png",
+      "width": 992
+    }
+  ],
+  "prompt": ""
+}
+Other types
+#
+ImageFile
+#
+url string
+The URL where the file can be downloaded from.
+
+content_type string
+The mime type of the file.
+
+file_name string
+The name of the file. It will be auto-generated if not provided.
+
+file_size integer
+The size of the file in bytes.
+
+file_data string
+File data
+
+width integer
+The width of the image
+
+height integer
+The height of the image
+
+ImageSize
+#
+width integer
+The width of the generated image. Default value: 512
+
+height integer
+The height of the generated image. Default value: 512

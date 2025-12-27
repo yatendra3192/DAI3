@@ -1,0 +1,267 @@
+fal-ai/ltx-video-13b-distilled/extend
+
+About
+Generate a long video from a prompt and a short video.
+
+1. Calling the API
+#
+Install the client
+#
+The client provides a convenient way to interact with the model API.
+
+
+pip install fal-client
+Setup your API Key
+#
+Set FAL_KEY as an environment variable in your runtime.
+
+
+export FAL_KEY="YOUR_API_KEY"
+Submit a request
+#
+The client API handles the API submit protocol. It will handle the request status updates and return the result when the request is completed.
+
+PythonPython (async)
+
+import fal_client
+
+def on_queue_update(update):
+    if isinstance(update, fal_client.InProgress):
+        for log in update.logs:
+           print(log["message"])
+
+result = fal_client.subscribe(
+    "fal-ai/ltx-video-13b-distilled/extend",
+    arguments={
+        "prompt": "Woman walking on a street in Tokyo",
+        "video": {
+            "video_url": "https://storage.googleapis.com/falserverless/web-examples/wan/t2v.mp4",
+            "reverse_video": False,
+            "start_frame_num": 24,
+            "limit_num_frames": False,
+            "resample_fps": False,
+            "strength": 1,
+            "target_fps": 30,
+            "max_num_frames": 121,
+            "conditioning_type": "rgb",
+            "preprocess": False
+        }
+    },
+    with_logs=True,
+    on_queue_update=on_queue_update,
+)
+print(result)
+2. Authentication
+#
+The API uses an API Key for authentication. It is recommended you set the FAL_KEY environment variable in your runtime when possible.
+
+API Key
+#
+Protect your API Key
+When running code on the client-side (e.g. in a browser, mobile app or GUI applications), make sure to not expose your FAL_KEY. Instead, use a server-side proxy to make requests to the API. For more information, check out our server-side integration guide.
+
+3. Queue
+#
+Long-running requests
+For long-running requests, such as training jobs or models with slower inference times, it is recommended to check the Queue status and rely on Webhooks instead of blocking while waiting for the result.
+
+Submit a request
+#
+The client API provides a convenient way to submit requests to the model.
+
+PythonPython (async)
+
+import fal_client
+
+handler = fal_client.submit(
+    "fal-ai/ltx-video-13b-distilled/extend",
+    arguments={
+        "prompt": "Woman walking on a street in Tokyo",
+        "video": {
+            "video_url": "https://storage.googleapis.com/falserverless/web-examples/wan/t2v.mp4",
+            "reverse_video": False,
+            "start_frame_num": 24,
+            "limit_num_frames": False,
+            "resample_fps": False,
+            "strength": 1,
+            "target_fps": 30,
+            "max_num_frames": 121,
+            "conditioning_type": "rgb",
+            "preprocess": False
+        }
+    },
+    webhook_url="https://optional.webhook.url/for/results",
+)
+
+request_id = handler.request_id
+Fetch request status
+#
+You can fetch the status of a request to check if it is completed or still in progress.
+
+PythonPython (async)
+
+status = fal_client.status("fal-ai/ltx-video-13b-distilled/extend", request_id, with_logs=True)
+Get the result
+#
+Once the request is completed, you can fetch the result. See the Output Schema for the expected result format.
+
+PythonPython (async)
+
+result = fal_client.result("fal-ai/ltx-video-13b-distilled/extend", request_id)
+4. Files
+#
+Some attributes in the API accept file URLs as input. Whenever that's the case you can pass your own URL or a Base64 data URI.
+
+Data URI (base64)
+#
+You can pass a Base64 data URI as a file input. The API will handle the file decoding for you. Keep in mind that for large files, this alternative although convenient can impact the request performance.
+
+Hosted files (URL)
+#
+You can also pass your own URLs as long as they are publicly accessible. Be aware that some hosts might block cross-site requests, rate-limit, or consider the request as a bot.
+
+Uploading files
+#
+We provide a convenient file storage that allows you to upload files and use them in your requests. You can upload files using the client API and use the returned URL in your requests.
+
+PythonPython (async)
+
+url = fal_client.upload_file("path/to/file")
+Read more about file handling in our file upload guide.
+
+5. Schema
+#
+Input
+#
+prompt string
+Text prompt to guide generation
+
+negative_prompt string
+Negative prompt for generation Default value: "worst quality, inconsistent motion, blurry, jittery, distorted"
+
+loras list<LoRAWeight>
+LoRA weights to use for generation
+
+resolution ResolutionEnum
+Resolution of the generated video (480p or 720p). Default value: "720p"
+
+Possible enum values: 480p, 720p
+
+aspect_ratio AspectRatioEnum
+The aspect ratio of the video. Default value: "auto"
+
+Possible enum values: 9:16, 1:1, 16:9, auto
+
+seed integer
+Random seed for generation
+
+num_frames integer
+The number of frames in the video. Default value: 121
+
+first_pass_num_inference_steps integer
+Number of inference steps during the first pass. Default value: 8
+
+first_pass_skip_final_steps integer
+Number of inference steps to skip in the final steps of the first pass. By skipping some steps at the end, the first pass can focus on larger changes instead of smaller details. Default value: 1
+
+second_pass_num_inference_steps integer
+Number of inference steps during the second pass. Default value: 8
+
+second_pass_skip_initial_steps integer
+The number of inference steps to skip in the initial steps of the second pass. By skipping some steps at the beginning, the second pass can focus on smaller details instead of larger changes. Default value: 5
+
+frame_rate integer
+The frame rate of the video. Default value: 30
+
+expand_prompt boolean
+Whether to expand the prompt using a language model.
+
+reverse_video boolean
+Whether to reverse the video.
+
+enable_safety_checker boolean
+Whether to enable the safety checker. Default value: true
+
+constant_rate_factor integer
+The constant rate factor (CRF) to compress input media with. Compressed input media more closely matches the model's training data, which can improve motion quality. Default value: 35
+
+video VideoConditioningInput
+Video to be extended.
+
+
+{
+  "prompt": "Woman walking on a street in Tokyo",
+  "negative_prompt": "worst quality, inconsistent motion, blurry, jittery, distorted",
+  "loras": [],
+  "resolution": "720p",
+  "aspect_ratio": "auto",
+  "num_frames": 121,
+  "first_pass_num_inference_steps": 8,
+  "first_pass_skip_final_steps": 1,
+  "second_pass_num_inference_steps": 8,
+  "second_pass_skip_initial_steps": 5,
+  "frame_rate": 30,
+  "expand_prompt": false,
+  "reverse_video": false,
+  "enable_safety_checker": true,
+  "constant_rate_factor": 35,
+  "video": {
+    "video_url": "https://storage.googleapis.com/falserverless/web-examples/wan/t2v.mp4",
+    "reverse_video": false,
+    "start_frame_num": 24,
+    "limit_num_frames": false,
+    "resample_fps": false,
+    "strength": 1,
+    "target_fps": 30,
+    "max_num_frames": 121,
+    "conditioning_type": "rgb",
+    "preprocess": false
+  }
+}
+Output
+#
+video File
+The generated video file.
+
+prompt string
+The prompt used for generation.
+
+seed integer
+The seed used for generation.
+
+
+{
+  "video": {
+    "url": "https://storage.googleapis.com/falserverless/example_outputs/ltx-v095_extend.mp4"
+  },
+  "prompt": "Woman walking on a street in Tokyo"
+}
+Other types
+#
+File
+#
+url string
+The URL where the file can be downloaded from.
+
+content_type string
+The mime type of the file.
+
+file_name string
+The name of the file. It will be auto-generated if not provided.
+
+file_size integer
+The size of the file in bytes.
+
+file_data string
+File data
+
+LoRAWeight
+#
+path string
+URL or path to the LoRA weights.
+
+weight_name string
+Name of the LoRA weight. Only used if path is a HuggingFace repository, and is only required when the repository contains multiple LoRA weights.
+
+scale float
+Scale of the LoRA weight. This is a multiplier applied to the LoRA weight when loading it. Default value: 1

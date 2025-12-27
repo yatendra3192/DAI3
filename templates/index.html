@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Creation Workflow Builder</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <h1 class="logo">VideoFlow</h1>
+                <span class="subtitle">AI Video Creation Workflow Builder</span>
+            </div>
+            <div class="header-center">
+                <input type="text" id="workflow-name" class="workflow-name-input" value="Untitled Workflow" placeholder="Workflow name...">
+            </div>
+            <div class="header-right">
+                <button class="btn btn-secondary" id="library-btn" title="Media Library">
+                    <span class="btn-icon">&#128451;</span> Library
+                </button>
+                <button class="btn btn-secondary" id="clear-btn">Clear</button>
+                <button class="btn btn-secondary" id="save-btn">Save</button>
+                <button class="btn btn-primary" id="run-btn">
+                    <span class="btn-icon">&#9654;</span> Run Workflow
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-container">
+            <!-- Sidebar - Node Palette -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <h2>Nodes</h2>
+                    <input type="text" id="node-search" class="search-input" placeholder="Search nodes...">
+                </div>
+                <div class="node-categories" id="node-palette">
+                    <!-- Categories will be populated by JS -->
+                </div>
+            </aside>
+
+            <!-- Canvas Area -->
+            <main class="canvas-container">
+                <div class="canvas-toolbar">
+                    <button class="toolbar-btn" id="zoom-in" title="Zoom In">+</button>
+                    <span class="zoom-level" id="zoom-level">100%</span>
+                    <button class="toolbar-btn" id="zoom-out" title="Zoom Out">-</button>
+                    <button class="toolbar-btn" id="fit-view" title="Fit View">&#8962;</button>
+                </div>
+                <div class="canvas" id="canvas">
+                    <svg class="connections-layer" id="connections-svg"></svg>
+                    <div class="nodes-layer" id="nodes-layer"></div>
+                </div>
+            </main>
+
+            <!-- Properties Panel -->
+            <aside class="properties-panel" id="properties-panel">
+                <div class="panel-header">
+                    <h2>Properties</h2>
+                    <button class="close-btn" id="close-properties">&times;</button>
+                </div>
+                <div class="panel-content" id="properties-content">
+                    <p class="empty-state">Select a node to edit its properties</p>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Results Modal -->
+        <div class="modal" id="results-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Workflow Results</h2>
+                    <button class="close-btn" id="close-results">&times;</button>
+                </div>
+                <div class="modal-body" id="results-content">
+                    <!-- Results will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Library Modal -->
+        <div class="modal" id="library-modal">
+            <div class="modal-content modal-large">
+                <div class="modal-header">
+                    <h2>Media Library</h2>
+                    <div class="library-actions">
+                        <button class="btn btn-secondary btn-sm" id="refresh-library">Refresh</button>
+                        <button class="btn btn-secondary btn-sm" id="clear-library">Clear All</button>
+                    </div>
+                    <button class="close-btn" id="close-library">&times;</button>
+                </div>
+                <div class="library-filters">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="image">Images</button>
+                    <button class="filter-btn" data-filter="video">Videos</button>
+                    <button class="filter-btn" data-filter="upload">Uploads</button>
+                    <button class="filter-btn" data-filter="generated">Generated</button>
+                </div>
+                <div class="modal-body library-grid" id="library-content">
+                    <!-- Library items will be populated here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div class="loading-overlay" id="loading-overlay">
+            <div class="loading-spinner"></div>
+            <p class="loading-text" id="loading-text">Executing workflow...</p>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
